@@ -1,0 +1,20 @@
+ffmpeg -f pulse -i alsa_output.pci-0000_00_1f.3.analog-stereo.monitor -f s16le -ar 48000 -ac 2 - | sudo chrt -f 99 ./sync_v2 --dev1 B0:F1:6E:91:F2:C5 --dev2 4F:68:A2:1F:9E:D0
+
+ffmpeg -re -i ../bt-rt-adaptive-synchronizer/Ethir-Neechal.mp3 -f s16le -ar 48000 -ac 2 - | sudo chrt -f 99 ./sync_v2 --dev1 B0:F1:6E:91:F2:C5 --dev2 4F:68:A2:1F:9E:D0
+
+1. v3 plays device audio on 2 speakers without any problem.
+2. v2 plays media file on 2 speakers without any problem.
+3. v1 plays media file on 2 speakers with xruns.
+
+
+sync_v8 -> handles live reconnections well
+sync_v9 -> caches speakers live offset for future use.
+
+# Format: "MAC_ADDRESS|AMIXER_NAME"
+SPEAKER_CONFIGS=(
+    # "B0:F1:6E:91:F2:C5|Sigboom-10 A2DP"
+    # "4F:68:A2:1F:9E:D0|TG-113 A2DP"
+    "41:42:5E:28:AF:E0|Mini boost 4 A2DP"
+    "F0:BE:25:6C:2E:FC|Nirvana Ion A2DP" # <-- Update this real name!
+    # "6D:51:83:C1:F5:0E|Speaker-5 A2DP" # <-- Update this real name!
+)
