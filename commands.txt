@@ -18,3 +18,74 @@ SPEAKER_CONFIGS=(
     "F0:BE:25:6C:2E:FC|Nirvana Ion A2DP" # <-- Update this real name!
     # "6D:51:83:C1:F5:0E|Speaker-5 A2DP" # <-- Update this real name!
 )
+
+ ffmpeg -f pulse -i default -acodec pcm_s16le -ar 48000 -ac 2 -f s16le tcp://127.0.0.1:9878
+(to play local audio of development device / pi)
+
+
+// disable and mask pipewire (default on new rpi os)
+systemctl --user stop pipewire.socket pipewire.service wireplumber.service
+systemctl --user mask pipewire.socket pipewire.service wireplumber.service
+
+//disable and mask pulseaudio (default on old rpi os)
+systemctl --user stop pulseaudio.socket pulseaudio.service
+systemctl --user mask pulseaudio.socket pulseaudio.service
+
+sudo apt install -y git automake build-essential libtool pkg-config \
+libasound2-dev libbluetooth-dev libglib2.0-dev libsbc-dev \
+libncurses5-dev libdbus-1-dev libbsd-dev python3-docutils
+
+# Clone the repo (if you haven't already)
+cd ~
+git clone https://github.com/Arkq/bluez-alsa.git
+cd bluez-alsa
+
+# Generate the configuration files
+autoreconf --install --force
+
+# Configure the build (without AAC)
+mkdir build && cd build
+../configure --enable-aplay --enable-cli
+
+# Compile the code (the -j4 flag uses all 4 cores of your Pi to make it fast)
+make -j4
+
+sudo make install
+
+# Create a systemd service file
+sudo nano /etc/systemd/system/bluealsa.service
+
+[Unit]
+Description=BluezALSA proxy
+Requires=bluetooth.service
+After=bluetooth.service
+
+[Service]
+Type=simple
+User=root
+ExecStart=/usr/bin/bluealsad -p a2dp-source -p a2dp-sink
+
+[Install]
+WantedBy=multi-user.target
+
+sudo systemctl daemon-reload
+sudo systemctl enable bluealsa
+sudo systemctl start bluealsa
+
+# Restart the core bluetooth service
+sudo systemctl restart bluetooth
+
+# Enable BlueALSA to start on boot
+sudo systemctl enable bluealsa
+
+# Start the BlueALSA daemon
+sudo systemctl start bluealsa
+
+systemctl status bluealsa
+
+sudo apt update
+sudo apt install libasound2-dev libfftw3-dev
+
+gcc sync_v12.c -o sync_v12 -O3 -Wall -Wextra -lasound -lm -lpthread -lfftw3 -latomic
+
+sudo chrt -f 99 ./sync_v12 --mic plughw:0,0

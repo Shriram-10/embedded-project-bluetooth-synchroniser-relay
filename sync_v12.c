@@ -375,10 +375,6 @@ static int open_playback(snd_pcm_t **pcm, const char *dev) {
 static uint8_t read_tmp[PERIOD_BYTES];
 
 /*
- * reader_thread_fn (The UDP Audio Producer)
- * Listens on port 9878 for incoming raw PCM audio packets from the Android phone.
- */
-/*
  * reader_thread_fn (The TCP Audio Producer)
  * Listens on port 9878 for a flawless, in-order TCP audio stream from Android.
  */
